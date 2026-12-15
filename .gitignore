@@ -1,0 +1,6 @@
+# Ansible Vault password: NEVER commit
+.vault_pass
+*.retry
+# Editors / OS
+.vscode/
+.DS_Store
