@@ -1,0 +1,52 @@
+---
+- name: Install ufw
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+
+# Allow rules come before "Enable ufw" so open sessions are never cut off.
+- name: Allow SSH from home LAN only
+  community.general.ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+    from_ip: "{{ lan_subnet }}"
+    comment: SSH from LAN
+
+- name: Allow all traffic in on Tailscale
+  community.general.ufw:
+    rule: allow
+    interface: tailscale0
+    direction: in
+    comment: Tailscale
+
+- name: Allow Samba file sharing from home LAN (TCP)
+  community.general.ufw:
+    rule: allow
+    port: "139,445"
+    proto: tcp
+    from_ip: "{{ lan_subnet }}"
+    comment: Samba from LAN
+
+- name: Allow Samba name lookup from home LAN (UDP)
+  community.general.ufw:
+    rule: allow
+    port: "137,138"
+    proto: udp
+    from_ip: "{{ lan_subnet }}"
+    comment: Samba NetBIOS from LAN
+
+- name: Default deny incoming
+  community.general.ufw:
+    default: deny
+    direction: incoming
+
+- name: Default allow outgoing
+  community.general.ufw:
+    default: allow
+    direction: outgoing
+
+- name: Enable ufw
+  community.general.ufw:
+    state: enabled
+    logging: "on"
