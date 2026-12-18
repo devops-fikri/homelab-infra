@@ -6,3 +6,4 @@
      - common
      - ssh_hardening
      - firewall
+     - fail2ban
